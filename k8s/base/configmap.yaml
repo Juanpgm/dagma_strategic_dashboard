@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dagma-analytics-config
+  namespace: dagma-analytics
+data:
+  APP_NAME: DAGMA Analytics API
+  APP_ENV: production
+  APP_HOST: 0.0.0.0
+  APP_PORT: "8000"
+  DATOSDAGMA_BASE_URL: https://cmuadev.cali.gov.co/datosDagma/api
+  DATOSDAGMA_TIMEOUT: "20"
+  DATOSDAGMA_VERIFY_SSL: "true"
+  DATOSDAGMA_PDF_FALLBACK: "false"

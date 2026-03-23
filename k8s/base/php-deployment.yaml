@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dagma-php
+  namespace: dagma-analytics
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dagma-php
+  template:
+    metadata:
+      labels:
+        app: dagma-php
+    spec:
+      containers:
+        - name: dagma-php
+          image: dagma-php:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: dagma-analytics-config
+          env:
+            - name: DATOSDAGMA_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: dagma-analytics-secrets
+                  key: DATOSDAGMA_API_KEY
+          readinessProbe:
+            httpGet:
+              path: /explorar_tablas_desarrollo.php
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 20

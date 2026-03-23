@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dagma-api
+  namespace: dagma-analytics
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: dagma-api
+  template:
+    metadata:
+      labels:
+        app: dagma-api
+    spec:
+      containers:
+        - name: dagma-api
+          image: dagma-api:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: dagma-analytics-config
+          env:
+            - name: DATOSDAGMA_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: dagma-analytics-secrets
+                  key: DATOSDAGMA_API_KEY
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 30
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
